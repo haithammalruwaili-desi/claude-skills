@@ -4,6 +4,8 @@ Personal Claude Code skills, in `.claude/skills`. A Claude Code session opened o
 
 - `trader-*`: stock research, sizing, risk checks and order tickets
 - `*-delegate`, `delegate-setup`: hand coding tasks to other CLIs (each needs its own CLI installed)
+- `market-researcher`, `whale-hunter`, `demo-builder`, `pricing`, `offer-builder`, `objection-handler`, `follow-up`, `pre-sale`, `requirements`, `launch-planner`, `case-study`: find a problem, sell the product to businesses, and launch it
+- `replica-*`: plan, build, rebrand and ship your own version of an app
 - `find-skills`: find and install more skills
 
 To use them in every project on a computer:
