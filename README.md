@@ -7,6 +7,7 @@ Personal Claude Code skills, in `.claude/skills`. A Claude Code session opened o
 - `market-researcher`, `whale-hunter`, `demo-builder`, `pricing`, `offer-builder`, `objection-handler`, `follow-up`, `pre-sale`, `requirements`, `launch-planner`, `case-study`: find a problem, sell the product to businesses, and launch it
 - `replica-*`: plan, build, rebrand and ship your own version of an app
 - `notebooklm-research`: research with Google NotebookLM (needs the `notebooklm-skill` Python package and a signed-in Google account)
+- `omniroute`: use a running OmniRoute AI gateway (needs `OMNIROUTE_URL` and `OMNIROUTE_KEY`; copied from `funcodingdev/omniroute`)
 - `find-skills`: find and install more skills
 
 To use them in every project on a computer:
