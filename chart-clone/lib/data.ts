@@ -2,8 +2,8 @@
 // the provider, fetched at request time and cached in memory (lib/providers).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { aggregate, AVAILABLE_INTERVALS, type Bar, type Interval, type RowError } from "./bars";
-import { fetchDaily } from "./providers/yahoo";
+import { aggregate, AVAILABLE_INTERVALS, intervalMs, resample, type Bar, type Interval, type RowError } from "./bars";
+import { fetchBars } from "./providers/yahoo";
 
 export interface Symbol {
   ticker: string;
@@ -53,19 +53,24 @@ export type BarsResult =
 export async function getBars(ticker: string, interval: Interval, from?: number, to?: number): Promise<BarsResult> {
   if (!getSymbol(ticker)) return { ok: false, status: 404, message: `unknown symbol "${ticker}"` };
   if (!AVAILABLE_INTERVALS.includes(interval)) {
-    return {
-      ok: false,
-      status: 422,
-      message: `${interval} bars are not available yet. This source provides daily data, with weekly and monthly built from it.`,
-    };
+    return { ok: false, status: 422, message: `${interval} bars are not available.` };
   }
   let fetched;
   try {
-    fetched = await fetchDaily(ticker);
+    // 4h is built from 1h. Weekly and monthly are built from daily.
+    if (interval === "4h") {
+      const hourly = await fetchBars(ticker, "1h");
+      fetched = { ...hourly, bars: resample(hourly.bars, intervalMs("4h")) };
+    } else if (interval === "1w" || interval === "1M") {
+      const daily = await fetchBars(ticker, "1d");
+      fetched = { ...daily, bars: aggregate(daily.bars, interval) };
+    } else {
+      fetched = await fetchBars(ticker, interval);
+    }
   } catch (err) {
     return { ok: false, status: 502, message: `Could not get prices for ${ticker}. ${(err as Error).message}` };
   }
-  let bars = aggregate(fetched.bars, interval);
+  let bars = fetched.bars;
   if (from !== undefined) bars = bars.filter((b) => b.ts >= from);
   if (to !== undefined) bars = bars.filter((b) => b.ts <= to);
   return {
@@ -74,7 +79,7 @@ export async function getBars(ticker: string, interval: Interval, from?: number,
       ticker,
       interval,
       bars,
-      source: "Yahoo Finance · daily closes, delayed",
+      source: `Yahoo Finance · ${interval} bars, delayed · times in UTC`,
       errors: fetched.errors,
       fetchedAt: fetched.fetchedAt,
     },

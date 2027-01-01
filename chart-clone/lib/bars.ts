@@ -4,9 +4,22 @@
 export const INTERVALS = ["1m", "5m", "15m", "1h", "4h", "1d", "1w", "1M"] as const;
 export type Interval = (typeof INTERVALS)[number];
 
-// The provider gives daily bars. Weekly and monthly are built from them.
-// Intraday intervals need intraday source files, so they are not offered yet.
-export const AVAILABLE_INTERVALS: readonly Interval[] = ["1d", "1w", "1M"];
+// Every interval is offered. The provider gives 1m, 5m, 15m and 1h directly,
+// 4h is built from 1h, and 1d is the base for weekly and monthly.
+export const AVAILABLE_INTERVALS: readonly Interval[] = ["1m", "5m", "15m", "1h", "4h", "1d", "1w", "1M"];
+
+export const INTRADAY: readonly Interval[] = ["1m", "5m", "15m", "1h", "4h"];
+
+export function intervalMs(interval: Interval): number {
+  const map: Partial<Record<Interval, number>> = {
+    "1m": 60_000,
+    "5m": 300_000,
+    "15m": 900_000,
+    "1h": 3_600_000,
+    "4h": 14_400_000,
+  };
+  return map[interval] ?? 0;
+}
 
 export function isInterval(value: string): value is Interval {
   return (INTERVALS as readonly string[]).includes(value);
@@ -145,6 +158,29 @@ export function aggregate(daily: Bar[], interval: Interval): Bar[] {
     if (k !== key) {
       key = k;
       out.push({ ...b });
+    } else {
+      const cur = out[out.length - 1];
+      cur.high = Math.max(cur.high, b.high);
+      cur.low = Math.min(cur.low, b.low);
+      cur.close = b.close;
+      cur.volume += b.volume;
+    }
+  }
+  return out;
+}
+
+/**
+ * Groups intraday bars into buckets of bucketMs, aligned to UTC multiples of it.
+ * Buckets are UTC, not exchange sessions, so a 4h bar can straddle the open.
+ */
+export function resample(bars: Bar[], bucketMs: number): Bar[] {
+  const out: Bar[] = [];
+  let key = -Infinity;
+  for (const b of bars) {
+    const k = Math.floor(b.ts / bucketMs) * bucketMs;
+    if (k !== key) {
+      key = k;
+      out.push({ ...b, ts: k });
     } else {
       const cur = out[out.length - 1];
       cur.high = Math.max(cur.high, b.high);

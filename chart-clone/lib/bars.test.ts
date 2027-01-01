@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregate, parseCsv, validateBar, type Bar } from "./bars";
+import { aggregate, parseCsv, resample, validateBar, type Bar } from "./bars";
 
 const HEAD = "date,open,high,low,close,volume";
 
@@ -93,5 +93,40 @@ describe("aggregate", () => {
 
   it("throws for intervals it cannot build from daily data", () => {
     expect(() => aggregate(daily, "1h")).toThrow();
+  });
+});
+
+describe("resample", () => {
+  const H = 3_600_000;
+  const hourly: Bar[] = [0, 1, 2, 3, 4, 5].map((i) => ({
+    ts: Date.UTC(2024, 0, 2, 12) + i * H,
+    open: 10 + i,
+    high: 12 + i,
+    low: 9 + i,
+    close: 11 + i,
+    volume: 1,
+  }));
+  it("groups hourly bars into 4h buckets aligned to UTC", () => {
+    const out = resample(hourly, 4 * H);
+    expect(out).toHaveLength(2);
+    expect(out[0].ts).toBe(Date.UTC(2024, 0, 2, 12));
+    expect(out[0].open).toBe(10);
+    expect(out[0].close).toBe(14); // close of the 4th hour in the bucket
+    expect(out[0].high).toBe(15);
+    expect(out[0].low).toBe(9);
+    expect(out[0].volume).toBe(4);
+  });
+  it("keeps the bucket start when the first bar is not on the boundary", () => {
+    const out = resample([{ ts: Date.UTC(2024, 0, 2, 13, 30), open: 1, high: 2, low: 1, close: 2, volume: 1 }], 4 * H);
+    expect(out[0].ts).toBe(Date.UTC(2024, 0, 2, 12));
+  });
+});
+
+describe("intervalMs", () => {
+  it("gives the length of each intraday interval in milliseconds", async () => {
+    const { intervalMs } = await import("./bars");
+    expect(intervalMs("15m")).toBe(900_000);
+    expect(intervalMs("4h")).toBe(14_400_000);
+    expect(intervalMs("1d")).toBe(0);
   });
 });

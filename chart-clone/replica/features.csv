@@ -5,7 +5,7 @@ Heikin Ashi and range charts,charts,should,yes,no,
 Volume candles,charts,should,yes,partial,"Volume bars under price, plain not candle-shaped"
 Symbol search (stocks / crypto / forex),search,must,yes,partial,Dropdown search by ticker or name; stocks only in demo
 Command search (global palette),navigation,should,yes,no,
-Intervals from 1 minute to 1 month,charts,must,yes,partial,"1d, 1w, 1M built. Intraday needs intraday source files"
+Intervals from 1 minute to 1 month,charts,must,yes,yes,1m to 1M from Yahoo Finance. 4h built from 1h in UTC buckets
 Custom intervals and range bars,charts,could,yes,no,
 "Multi-chart layouts (1, 2, 4, up to 16)",charts,should,yes,no,Single chart only
 Sync symbol / interval / drawings across charts,charts,could,yes,no,

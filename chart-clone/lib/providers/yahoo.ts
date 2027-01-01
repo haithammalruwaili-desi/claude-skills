@@ -1,8 +1,8 @@
-// Daily prices from Yahoo Finance's public chart endpoint.
+// Prices from Yahoo Finance's public chart endpoint.
 // This is an unofficial endpoint. Its terms restrict use of the data, so
 // confirm the terms for your use before deploying (see replica/build-log.md).
 // Nothing fetched here is written to the repository. Results are cached in memory only.
-import { validateBar, type Bar, type RowError } from "../bars";
+import { validateBar, type Bar, type Interval, type RowError } from "../bars";
 
 export interface FetchResult {
   bars: Bar[];
@@ -21,12 +21,23 @@ interface YahooChart {
   };
 }
 
+// Yahoo's own interval and the longest range it serves for that interval.
+const YAHOO: Partial<Record<Interval, { interval: string; range: string; ttlMs: number }>> = {
+  "1m": { interval: "1m", range: "7d", ttlMs: 60_000 },
+  "5m": { interval: "5m", range: "60d", ttlMs: 60_000 },
+  "15m": { interval: "15m", range: "60d", ttlMs: 60_000 },
+  "1h": { interval: "1h", range: "730d", ttlMs: 15 * 60_000 },
+  "1d": { interval: "1d", range: "2y", ttlMs: 15 * 60_000 },
+};
+
 /**
- * Turns a Yahoo chart response into daily bars. Yahoo stamps each day at the
- * exchange open, so the stamp is shifted into the exchange's local date, then
- * set to UTC midnight. Days with missing values (holidays, halts) are skipped.
+ * Turns a Yahoo chart response into bars.
+ * Daily: Yahoo stamps each day at the exchange open. The stamp is shifted into the
+ * exchange's local date and set to UTC midnight, so one day is one bar.
+ * Intraday: the timestamp is kept as it is.
+ * Bars with a missing value (holidays, halts) are skipped. Bars that break OHLC order are reported.
  */
-export function parseYahooChart(body: YahooChart): { bars: Bar[]; errors: RowError[] } {
+export function parseYahooChart(body: YahooChart, mode: "daily" | "intraday" = "daily"): { bars: Bar[]; errors: RowError[] } {
   const bars: Bar[] = [];
   const errors: RowError[] = [];
   const result = body.chart?.result?.[0];
@@ -42,11 +53,18 @@ export function parseYahooChart(body: YahooChart): { bars: Bar[]; errors: RowErr
     const l = q.low?.[i];
     const c = q.close?.[i];
     const v = q.volume?.[i];
-    if (o == null || h == null || l == null || c == null) return; // no trade that day
-    const local = new Date(sec * 1000 + offsetMs);
-    const ts = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+    if (o == null || h == null || l == null || c == null) return; // no trade in that bar
+    // Intraday placeholder: zero volume with one price is the market being closed, not a trade.
+    if (mode === "intraday" && (v ?? 0) === 0 && o === h && h === l && l === c) return;
+    let ts: number;
+    if (mode === "daily") {
+      const local = new Date(sec * 1000 + offsetMs);
+      ts = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+    } else {
+      ts = sec * 1000;
+    }
     if (ts <= lastTs) {
-      errors.push({ row: i + 1, message: "date is not after the previous row" });
+      errors.push({ row: i + 1, message: "time is not after the previous bar" });
       return;
     }
     // Yahoo sends binary float noise (248.92999267578125). Seven significant figures
@@ -64,15 +82,17 @@ export function parseYahooChart(body: YahooChart): { bars: Bar[]; errors: RowErr
   return { bars, errors };
 }
 
-const TTL_MS = 15 * 60 * 1000; // architecture.md: prices are delayed; 15 minutes keeps requests low
 const cache = new Map<string, FetchResult>();
 
-/** Daily bars for the last two years. Cached per ticker for 15 minutes. */
-export async function fetchDaily(ticker: string): Promise<FetchResult> {
-  const hit = cache.get(ticker);
-  if (hit && Date.now() - hit.fetchedAt < TTL_MS) return hit;
+/** Bars for one ticker at one of Yahoo's native intervals (1m, 5m, 15m, 1h, 1d). Cached per ticker and interval. */
+export async function fetchBars(ticker: string, interval: Interval): Promise<FetchResult> {
+  const spec = YAHOO[interval];
+  if (!spec) throw new Error(`${interval} is not fetched directly`);
+  const key = `${ticker}|${interval}`;
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.fetchedAt < spec.ttlMs) return hit;
 
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?interval=1d&range=2y`;
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?interval=${spec.interval}&range=${spec.range}`;
   const res = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0 (chart-clone)" },
     signal: AbortSignal.timeout(8000),
@@ -80,9 +100,9 @@ export async function fetchDaily(ticker: string): Promise<FetchResult> {
   });
   if (!res.ok) throw new Error(`Yahoo Finance answered ${res.status} for ${ticker}`);
   const body = (await res.json()) as YahooChart;
-  const parsed = parseYahooChart(body);
-  if (parsed.bars.length === 0) throw new Error(`no daily bars for ${ticker}`);
+  const parsed = parseYahooChart(body, interval === "1d" ? "daily" : "intraday");
+  if (parsed.bars.length === 0) throw new Error(`no ${interval} bars for ${ticker}`);
   const out: FetchResult = { ...parsed, fetchedAt: Date.now() };
-  cache.set(ticker, out);
+  cache.set(key, out);
   return out;
 }

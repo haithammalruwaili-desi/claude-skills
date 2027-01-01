@@ -68,3 +68,44 @@ describe("parseYahooChart", () => {
     expect(errors[0].message).toBe("No data found");
   });
 });
+
+describe("parseYahooChart intraday", () => {
+  it("keeps each bar's exact time instead of moving it to midnight", () => {
+    const t1 = Date.UTC(2024, 0, 2, 14, 30) / 1000;
+    const t2 = Date.UTC(2024, 0, 2, 14, 31) / 1000;
+    const body = {
+      chart: {
+        result: [
+          {
+            meta: { gmtoffset: -18000 },
+            timestamp: [t1, t2],
+            indicators: { quote: [{ open: [10, 10.5], high: [11, 11], low: [9.5, 10], close: [10.5, 10.8], volume: [5, 7] }] },
+          },
+        ],
+        error: null,
+      },
+    };
+    const { bars, errors } = parseYahooChart(body, "intraday");
+    expect(errors).toEqual([]);
+    expect(bars.map((b) => b.ts)).toEqual([t1 * 1000, t2 * 1000]);
+  });
+
+  it("skips placeholder bars where nothing traded", () => {
+    const t1 = Date.UTC(2024, 0, 2, 21, 0) / 1000;
+    const t2 = Date.UTC(2024, 0, 2, 21, 15) / 1000;
+    const body = {
+      chart: {
+        result: [
+          {
+            meta: { gmtoffset: -18000 },
+            timestamp: [t1, t2],
+            indicators: { quote: [{ open: [337.33, 337.33], high: [337.33, 337.33], low: [337.33, 337.33], close: [337.33, 337.33], volume: [0, 0] }] },
+          },
+        ],
+        error: null,
+      },
+    };
+    expect(parseYahooChart(body, "intraday").bars).toEqual([]);
+    expect(parseYahooChart(body, "daily").bars).toHaveLength(1);
+  });
+});

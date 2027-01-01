@@ -46,7 +46,9 @@ Stack as in architecture.md, with these differences:
 ## Live data (Yahoo Finance)
 
 - Daily bars for the last two years, for 10 symbols in `data/symbols.json`. Weekly and monthly are built from them.
-- Intraday intervals are not offered yet: the provider supports them, but the chart and aggregation are still daily-shaped.
+- Intervals: 1m, 5m, 15m and 1h come from Yahoo directly. 4h is built from 1h in UTC buckets, so a 4h bar can straddle the US open. Weekly and monthly are built from daily.
+- Times on intraday charts are UTC. Bars with no trade (zero volume, one price) are skipped: they are placeholders Yahoo sends while the market is closed.
+- Each interval has its own cache lifetime: 1 minute for 1m to 15m, 15 minutes for 1h and daily.
 - Prices are rounded to seven significant figures. The raw values carry binary float noise (248.92999267578125).
 - Bars with missing values (holidays) are skipped. Bars that break OHLC order are reported and left out.
-- Checks: `lib/providers/yahoo.test.ts` runs on a hand-written fixture, not real prices. The live check ran on AAPL, NVDA and the screener (10 rows).
+- Checks: `lib/providers/yahoo.test.ts` runs on a hand-written fixture, not real prices. The live checks ran on every interval for AAPL, on the chart with intraday switching, and on the screener (10 rows).
