@@ -1,0 +1,229 @@
+{
+  "asciiFold": [
+    "claude-delegate",
+    "codeneter-delegate",
+    "commandcode-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "mcode-delegate",
+    "zcode-delegate"
+  ],
+  "canonicalFilePath": [
+    "claude-delegate",
+    "codeneter-delegate",
+    "commandcode-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "mcode-delegate",
+    "zcode-delegate"
+  ],
+  "changedDirtyPaths": [
+    "claude-delegate",
+    "commandcode-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "mcode-delegate",
+    "zcode-delegate"
+  ],
+  "dirtyPaths": [
+    "claude-delegate",
+    "commandcode-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "mcode-delegate",
+    "zcode-delegate"
+  ],
+  "extractThreadId": [
+    "codex-delegate",
+    "trae-delegate"
+  ],
+  "fail": [
+    "agy-delegate",
+    "aider-delegate",
+    "claude-delegate",
+    "cline-delegate",
+    "codeneter-delegate",
+    "codex-delegate",
+    "commandcode-delegate",
+    "copilot-delegate",
+    "cursor-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "kimi-delegate",
+    "mcode-delegate",
+    "muse-delegate",
+    "omp-delegate",
+    "opencode-delegate",
+    "pi-delegate",
+    "qoder-delegate",
+    "trae-delegate",
+    "vibe-delegate",
+    "warp-delegate",
+    "zcode-delegate"
+  ],
+  "fingerprintDirtyPaths": [
+    "claude-delegate",
+    "commandcode-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "mcode-delegate",
+    "zcode-delegate"
+  ],
+  "fingerprintPaths": [
+    "claude-delegate",
+    "commandcode-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "mcode-delegate",
+    "zcode-delegate"
+  ],
+  "gitIndexFingerprints": [
+    "claude-delegate",
+    "commandcode-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "mcode-delegate",
+    "zcode-delegate"
+  ],
+  "gitPathIsExcluded": [
+    "claude-delegate",
+    "commandcode-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "mcode-delegate",
+    "zcode-delegate"
+  ],
+  "gitPathKey": [
+    "claude-delegate",
+    "commandcode-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "mcode-delegate",
+    "zcode-delegate"
+  ],
+  "gitRepoRoot": [
+    "claude-delegate",
+    "commandcode-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "mcode-delegate",
+    "zcode-delegate"
+  ],
+  "gitStatusEntries": [
+    "claude-delegate",
+    "commandcode-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "mcode-delegate",
+    "zcode-delegate"
+  ],
+  "gitTouchedFiles": [
+    "agy-delegate",
+    "aider-delegate",
+    "claude-delegate",
+    "cline-delegate",
+    "codeneter-delegate",
+    "codex-delegate",
+    "commandcode-delegate",
+    "copilot-delegate",
+    "cursor-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "kimi-delegate",
+    "mcode-delegate",
+    "muse-delegate",
+    "omp-delegate",
+    "opencode-delegate",
+    "pi-delegate",
+    "qoder-delegate",
+    "trae-delegate",
+    "vibe-delegate",
+    "warp-delegate",
+    "zcode-delegate"
+  ],
+  "gitTripwireState": [
+    "claude-delegate",
+    "commandcode-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "mcode-delegate",
+    "zcode-delegate"
+  ],
+  "killChild": [
+    "agy-delegate",
+    "aider-delegate",
+    "claude-delegate",
+    "cline-delegate",
+    "codeneter-delegate",
+    "codex-delegate",
+    "commandcode-delegate",
+    "copilot-delegate",
+    "cursor-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "kimi-delegate",
+    "mcode-delegate",
+    "muse-delegate",
+    "omp-delegate",
+    "opencode-delegate",
+    "pi-delegate",
+    "qoder-delegate",
+    "trae-delegate",
+    "vibe-delegate",
+    "warp-delegate",
+    "zcode-delegate"
+  ],
+  "makeEventScanner": [
+    "claude-delegate",
+    "cline-delegate",
+    "cursor-delegate",
+    "grok-delegate",
+    "kimi-delegate",
+    "omp-delegate",
+    "opencode-delegate",
+    "pi-delegate",
+    "qoder-delegate",
+    "warp-delegate"
+  ],
+  "makeLineScanner": [
+    "copilot-delegate",
+    "muse-delegate",
+    "vibe-delegate"
+  ],
+  "parseDuration": [
+    "agy-delegate",
+    "aider-delegate",
+    "claude-delegate",
+    "cline-delegate",
+    "codeneter-delegate",
+    "codex-delegate",
+    "commandcode-delegate",
+    "copilot-delegate",
+    "cursor-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "kimi-delegate",
+    "mcode-delegate",
+    "muse-delegate",
+    "omp-delegate",
+    "opencode-delegate",
+    "pi-delegate",
+    "qoder-delegate",
+    "trae-delegate",
+    "vibe-delegate",
+    "warp-delegate",
+    "zcode-delegate"
+  ],
+  "pathFingerprint": [
+    "claude-delegate",
+    "commandcode-delegate",
+    "devin-delegate",
+    "grok-delegate",
+    "mcode-delegate",
+    "zcode-delegate"
+  ],
+  "removeWindowsAppsFromPath": [
+    "codex-delegate",
+    "trae-delegate"
+  ]
+}
