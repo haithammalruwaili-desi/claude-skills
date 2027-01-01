@@ -119,7 +119,7 @@ Not an API: the app does not expose any call to the original product's endpoints
 
 ## Open decisions
 
-- **Public data provider.** Not chosen. Needs a terms check before any code calls it. Until then, CSV only.
+- **Public data provider.** Yahoo Finance's public chart endpoint is in use. Its terms restrict use of the data. Check them, or switch to a licensed provider, before a public launch.
 - **Auth provider.** Supabase Auth assumed. Needs confirmation.
 - **Team accounts.** Not in the first release. The schema has owner columns only.
 

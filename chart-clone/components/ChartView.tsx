@@ -211,7 +211,7 @@ function Toolbar({
               role="radio"
               aria-checked={checked}
               disabled={!enabled}
-              title={enabled ? undefined : "Needs intraday data. Not in the demo source yet."}
+              title={enabled ? undefined : "Not available from this source yet. Daily data only."}
               onClick={() => onInterval(i)}
               className={[
                 "h-8 min-w-[2.5rem] rounded-sm px-2 font-mono text-xs transition-colors duration-fast",

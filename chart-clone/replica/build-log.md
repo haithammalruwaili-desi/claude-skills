@@ -3,7 +3,7 @@
 Stack as in architecture.md, with these differences:
 
 - Next.js pinned to 14.2.35. The first install (14.2.18) has a published security advisory.
-- Data comes from CSV files and localStorage, not Postgres. Auth, billing, email and jobs are not connected (see Blocked below).
+- Prices come from Yahoo Finance's public chart endpoint, fetched at request time and cached in memory for 15 minutes. Nothing is stored in the repo. Preferences are in localStorage. Not Postgres. Auth, billing, email and jobs are not connected (see Blocked below).
 
 ## Screens
 
@@ -26,7 +26,7 @@ Stack as in architecture.md, with these differences:
 - **Postgres and auth (Supabase).** schema.sql is ready and applies on Postgres 16 with a stub. Needs a Supabase project and keys.
 - **Billing (Stripe).** Needs Stripe keys and products. Plan limits are not enforced.
 - **Email and background alerts (Resend, Inngest).** Alerts only fire while the chart page is open.
-- **Market data.** Only synthetic CSV. Real delayed data needs a provider whose terms allow this use (architecture.md, open decisions).
+- **Market data terms.** Prices come from Yahoo Finance's unofficial endpoint. Its terms restrict use of the data, so check them for your use before any public deployment. A licensed provider (or Yahoo's paid API) removes this risk.
 
 ## What was harder than expected
 
@@ -42,3 +42,11 @@ Stack as in architecture.md, with these differences:
 - `npx next build`: passes.
 - Browser (Playwright, 1440px at 2x and 390px): 18 checks pass. These cover drawing by drag and by click, selection and delete, indicator add, alert create and validation, watchlist add, wheel zoom, layout save, persistence across reload, screener results and empty state, no mobile overflow, no console errors.
 - replica-diff parity score: 35.6 of 100. Must-haves: 3 of 18 fully done.
+
+## Live data (Yahoo Finance)
+
+- Daily bars for the last two years, for 10 symbols in `data/symbols.json`. Weekly and monthly are built from them.
+- Intraday intervals are not offered yet: the provider supports them, but the chart and aggregation are still daily-shaped.
+- Prices are rounded to seven significant figures. The raw values carry binary float noise (248.92999267578125).
+- Bars with missing values (holidays) are skipped. Bars that break OHLC order are reported and left out.
+- Checks: `lib/providers/yahoo.test.ts` runs on a hand-written fixture, not real prices. The live check ran on AAPL, NVDA and the screener (10 rows).

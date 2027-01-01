@@ -6,22 +6,27 @@ import { formatPrice } from "@/lib/render";
 export const dynamic = "force-dynamic";
 
 // /screener?min=2  shows symbols whose last daily change is at least 2% in either direction.
-export default function ScreenerPage({ searchParams }: { searchParams: { min?: string } }) {
+export default async function ScreenerPage({ searchParams }: { searchParams: { min?: string } }) {
   const raw = Number(searchParams.min ?? "0");
   const min = Number.isFinite(raw) && raw >= 0 && raw <= 100 ? raw : 0;
 
-  const rows: ScreenRow[] = searchSymbols("", 500).flatMap((s) => {
-    const r = getBars(s.ticker, "1d");
-    if (!r.ok || r.data.bars.length === 0) return [];
-    const b = r.data.bars;
-    return [{ ticker: s.ticker, name: s.name, last: b[b.length - 1].close, prev: b.length > 1 ? b[b.length - 2].close : null }];
-  });
+  const settled = await Promise.all(
+    searchSymbols("", 500).map(async (s) => {
+      const r = await getBars(s.ticker, "1d");
+      if (!r.ok || r.data.bars.length === 0) return null;
+      const b = r.data.bars;
+      const row: ScreenRow = { ticker: s.ticker, name: s.name, last: b[b.length - 1].close, prev: b.length > 1 ? b[b.length - 2].close : null };
+      return row;
+    }),
+  );
+  const rows = settled.filter((r): r is ScreenRow => r !== null);
+  const failed = settled.length - rows.length;
   const results = screen(rows, min);
 
   return (
     <div className="mx-auto h-full max-w-content overflow-y-auto p-6">
       <h1 className="text-xl font-semibold">Screener</h1>
-      <p className="mt-1 text-sm text-text-muted">Last daily change, from the synthetic demo data.</p>
+      <p className="mt-1 text-sm text-text-muted">Last daily change. Prices are delayed, from Yahoo Finance.{failed > 0 ? ` ${failed} symbol(s) could not be loaded and are left out.` : ""}</p>
 
       <form method="get" className="mt-4 flex items-end gap-3">
         <label className="flex flex-col text-xs text-text-muted">

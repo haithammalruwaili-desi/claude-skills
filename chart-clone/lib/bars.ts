@@ -4,7 +4,7 @@
 export const INTERVALS = ["1m", "5m", "15m", "1h", "4h", "1d", "1w", "1M"] as const;
 export type Interval = (typeof INTERVALS)[number];
 
-// The demo data is daily. Weekly and monthly are built from it.
+// The provider gives daily bars. Weekly and monthly are built from them.
 // Intraday intervals need intraday source files, so they are not offered yet.
 export const AVAILABLE_INTERVALS: readonly Interval[] = ["1d", "1w", "1M"];
 
