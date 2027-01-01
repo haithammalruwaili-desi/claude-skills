@@ -1,0 +1,67 @@
+/* Generated from tokens.json and tokens.dark.json. Edit the JSON, then regenerate.
+   Light is the default. Dark applies when <html data-theme="dark">. */
+
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #f5f7fa;
+  --color-border: #dfe3ea;
+  --color-border-input: #7a8494;
+  --color-text: #141a24;
+  --color-text-muted: #55607a;
+  --color-accent: #2563eb;
+  --color-on-accent: #ffffff;
+  --color-focus: #2563eb;
+  --color-danger: #b42318;
+  --color-success: #067647;
+  --color-warning: #9a5b00;
+  --color-chart-up: #1a7f37;
+  --color-chart-down: #cf222e;
+  --color-chart-grid: #eef1f5;
+  --color-chart-axis-text: #55607a;
+
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.1);
+  --shadow-pop: 0 12px 32px rgba(16, 24, 40, 0.16);
+
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --layout-header: 48px;
+  --layout-toolbar-left: 52px;
+  --layout-sidebar-right: 280px;
+  --layout-max-content: 1200px;
+}
+
+[data-theme="dark"] {
+  --color-bg: #0d1117;
+  --color-surface: #161b26;
+  --color-border: #2a3140;
+  --color-border-input: #6b7588;
+  --color-text: #e6eaf2;
+  --color-text-muted: #9aa4b8;
+  --color-accent: #5b8cff;
+  --color-on-accent: #0b1020;
+  --color-focus: #8fb0ff;
+  --color-danger: #ff7b72;
+  --color-success: #56d364;
+  --color-warning: #e3b341;
+  --color-chart-up: #3fb950;
+  --color-chart-down: #f0524a;
+  --color-chart-grid: #1c2230;
+  --color-chart-axis-text: #9aa4b8;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

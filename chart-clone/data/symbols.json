@@ -1,0 +1,26 @@
+[
+  {
+    "ticker": "DEMO-ALPHA",
+    "exchange": "DEMO",
+    "kind": "stock",
+    "currency": "USD",
+    "name": "Demo Alpha (synthetic)",
+    "source": "csv"
+  },
+  {
+    "ticker": "DEMO-BETA",
+    "exchange": "DEMO",
+    "kind": "stock",
+    "currency": "USD",
+    "name": "Demo Beta (synthetic)",
+    "source": "csv"
+  },
+  {
+    "ticker": "DEMO-GAMMA",
+    "exchange": "DEMO",
+    "kind": "stock",
+    "currency": "USD",
+    "name": "Demo Gamma (synthetic)",
+    "source": "csv"
+  }
+]
