@@ -1,0 +1,42 @@
+feature,area,priority,original,clone,notes
+Candlestick chart,charts,must,yes,yes,"Canvas renderer, synthetic demo data"
+Bar and line charts,charts,must,yes,no,
+Heikin Ashi and range charts,charts,should,yes,no,
+Volume candles,charts,should,yes,partial,"Volume bars under price, plain not candle-shaped"
+Symbol search (stocks / crypto / forex),search,must,yes,partial,Dropdown search by ticker or name; stocks only in demo
+Command search (global palette),navigation,should,yes,no,
+Intervals from 1 minute to 1 month,charts,must,yes,yes,1m to 1M from Yahoo Finance. 4h built from 1h in UTC buckets
+Custom intervals and range bars,charts,could,yes,no,
+"Multi-chart layouts (1, 2, 4, up to 16)",charts,should,yes,no,Single chart only
+Sync symbol / interval / drawings across charts,charts,could,yes,no,
+"Chart settings (colours, scales, grid, timezone)",charts,must,yes,no,
+Log and percent price scale,charts,should,yes,no,
+Crosshair with OHLCV readout,charts,must,yes,yes,"Dashed crosshair, readout follows pointer"
+"Zoom, pan and keyboard navigation",charts,must,yes,partial,"Wheel zoom, drag pan, double-click reset. No keyboard pan"
+Drawing tools: trendline / horizontal / fib / rectangle,drawings,must,yes,partial,"Trend line, horizontal line, rectangle. No fib"
+Drawings persist per chart and layout,drawings,must,yes,partial,"Saved per symbol in localStorage, not per layout"
+Drawing toolbar with lock / hide / delete,drawings,should,yes,partial,Delete works. No lock or hide
+"Built-in indicators (MA, EMA, RSI, MACD, Bollinger, volume)",indicators,must,yes,partial,"SMA, EMA, Bollinger. No RSI or MACD (needs sub-panes)"
+Indicator settings dialog,indicators,must,yes,partial,Add and remove with period. No style editing
+Indicators on indicators,indicators,could,yes,no,
+Indicator count limit per plan,billing,should,yes,no,Needs billing
+Custom indicator script language,scripting,could,yes,no,Large scope: start with a tiny DSL or skip
+Strategy backtest report,scripting,could,no,no,Depends on scripting
+Bar replay (step through history),charts,should,yes,no,
+Price alerts (above / below),alerts,must,yes,partial,Checked on refresh while the page is open. No background job
+"Alert notifications (in-app, email)",alerts,must,yes,partial,In-app only. Email needs a provider
+Alert count limit per plan,billing,should,yes,no,Needs billing
+"Watchlists (create, rename, add, remove)",watchlist,must,yes,partial,"Create, add, remove. No rename"
+"Watchlist quote row (last, change %)",watchlist,must,yes,yes,"Last close and daily change, delayed"
+"Screener (filter by price, volume, change %)",screeners,should,yes,partial,Daily change filter only
+Account sign up / log in / log out,account,must,yes,no,Needs an auth provider
+Plan tiers and upgrade page,billing,must,yes,no,Needs Stripe
+Save and load layouts,account,must,yes,partial,"Symbol, interval and indicators in localStorage"
+Share a chart snapshot as an image link,social,could,yes,no,
+Public ideas feed and comments,social,skip,yes,skip,Community network is theirs
+Invite-only scripts and marketplace,social,skip,yes,skip,Their network
+Real-time exchange market data,data,skip,yes,skip,Licensed data: use delayed or user-uploaded CSV
+"Options, yield curves, macro data",data,skip,yes,skip,Licensed data
+Broker connection and order placement,trading,skip,yes,skip,Regulated. Out of scope
+"Their logos, brand colours, copy",brand,skip,yes,skip,Rebrand required (replica-brand)
+Mobile apps,platform,could,yes,no,Web first

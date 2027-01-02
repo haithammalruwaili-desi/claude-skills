@@ -1,0 +1,12 @@
+[
+  { "ticker": "AAPL", "exchange": "NASDAQ", "kind": "stock", "currency": "USD", "name": "Apple Inc.", "source": "public" },
+  { "ticker": "MSFT", "exchange": "NASDAQ", "kind": "stock", "currency": "USD", "name": "Microsoft Corporation", "source": "public" },
+  { "ticker": "NVDA", "exchange": "NASDAQ", "kind": "stock", "currency": "USD", "name": "NVIDIA Corporation", "source": "public" },
+  { "ticker": "AMZN", "exchange": "NASDAQ", "kind": "stock", "currency": "USD", "name": "Amazon.com, Inc.", "source": "public" },
+  { "ticker": "GOOGL", "exchange": "NASDAQ", "kind": "stock", "currency": "USD", "name": "Alphabet Inc. Class A", "source": "public" },
+  { "ticker": "META", "exchange": "NASDAQ", "kind": "stock", "currency": "USD", "name": "Meta Platforms, Inc.", "source": "public" },
+  { "ticker": "TSLA", "exchange": "NASDAQ", "kind": "stock", "currency": "USD", "name": "Tesla, Inc.", "source": "public" },
+  { "ticker": "SPY", "exchange": "NYSEARCA", "kind": "etf", "currency": "USD", "name": "SPDR S&P 500 ETF Trust", "source": "public" },
+  { "ticker": "BTC-USD", "exchange": "CCC", "kind": "crypto", "currency": "USD", "name": "Bitcoin", "source": "public" },
+  { "ticker": "ETH-USD", "exchange": "CCC", "kind": "crypto", "currency": "USD", "name": "Ethereum", "source": "public" }
+]
