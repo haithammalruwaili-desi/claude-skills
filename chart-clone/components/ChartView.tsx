@@ -5,7 +5,8 @@ import { AVAILABLE_INTERVALS, type Bar, type Interval } from "@/lib/bars";
 import { barsThatFit, draw, formatDate, formatPrice, frame, type ChartTheme, type Frame, type PxShape } from "@/lib/render";
 import { overlaysFor, DEFAULT_COLORS, type IndicatorSpec } from "@/lib/indicators";
 import { hitShape, newId, POINTS_NEEDED, validateDrawing, type Drawing, type DrawingKind } from "@/lib/drawings";
-import { evaluate, validateAlertPrice, type PriceAlert } from "@/lib/alerts";
+import { validateAlertPrice, type PriceAlert } from "@/lib/alerts";
+import { evaluatePayload, latestRequest } from "@/lib/stale";
 import { useStored } from "@/lib/storage";
 import Toolbar, { type Tool } from "@/components/Toolbar";
 import Sidebar, { type Notice } from "@/components/Sidebar";
@@ -63,7 +64,9 @@ type Gesture =
 export default function ChartView({ initialSymbol, initialInterval }: { initialSymbol: string; initialInterval: Interval }) {
   const [symbol, setSymbol] = useState(initialSymbol);
   const [interval, setInterval] = useState<Interval>(initialInterval);
-  const [payload, setPayload] = useState<BarsPayload | null>(null);
+  // `requested` is the symbol that was asked for, which says whose bars these are.
+  const [payload, setPayload] = useState<(BarsPayload & { requested: string }) | null>(null);
+  const requests = useRef(latestRequest());
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [message, setMessage] = useState<string | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -118,20 +121,23 @@ export default function ChartView({ initialSymbol, initialInterval }: { initialS
         setHover(null);
       }
       const url = `/api/bars?symbol=${encodeURIComponent(symbol)}&interval=${interval}`;
+      const isLatest = requests.current.start();
       fetch(url)
         .then(async (res) => {
           const body = await res.json();
+          if (!isLatest()) return;
           if (!res.ok) {
             setStatus("error");
             setMessage(body.error ?? "Could not load bars");
             setPayload(null);
             return;
           }
-          setPayload(body as BarsPayload);
+          setPayload({ ...(body as BarsPayload), requested: symbol });
           setStatus("ready");
           setMessage(null);
         })
         .catch(() => {
+          if (!isLatest()) return;
           setStatus("error");
           setMessage("Network error. Check your connection and try again.");
         });
@@ -142,7 +148,11 @@ export default function ChartView({ initialSymbol, initialInterval }: { initialS
   useEffect(() => {
     loadBars(false);
     const t = window.setInterval(() => loadBars(true), REFRESH_MS);
-    return () => window.clearInterval(t);
+    const pending = requests.current;
+    return () => {
+      window.clearInterval(t);
+      pending.cancel();
+    };
   }, [loadBars]);
 
   // Reset the view when the symbol or interval changes.
@@ -157,11 +167,10 @@ export default function ChartView({ initialSymbol, initialInterval }: { initialS
   const alertsRef = useRef(alerts);
   alertsRef.current = alerts;
   useEffect(() => {
-    if (!payload || payload.bars.length < 2) return;
+    if (!payload) return;
+    const result = evaluatePayload(alertsRef.current, symbol, { symbol: payload.requested, bars: payload.bars }, Date.now());
+    if (!result || result.fired.length === 0) return;
     const last = payload.bars[payload.bars.length - 1];
-    const prev = payload.bars[payload.bars.length - 2];
-    const result = evaluate(alertsRef.current, symbol, prev.close, last.close, Date.now());
-    if (result.fired.length === 0) return;
     setAlerts(result.alerts);
     setNotices((list) =>
       [
